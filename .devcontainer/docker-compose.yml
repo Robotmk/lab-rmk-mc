@@ -3,19 +3,25 @@
 # depends on them being separate.
 services:
   cmk:
-    # cmk-start sets CMK_IMAGE when the learner selects a version. Everything
-    # else (Codespaces, plain compose) gets the default.
-    image: ${CMK_IMAGE:-checkmk/check-mk-pro:2.5.0-latest}
+    # The Checkmk image plus vim (Dockerfile.cmk). cmk-start sets CMK_IMAGE
+    # when the learner selects a version. Everything else (Codespaces, plain
+    # compose) gets the default.
+    build:
+      context: .
+      dockerfile: Dockerfile.cmk
+      args:
+        CMK_IMAGE: ${CMK_IMAGE:-checkmk/check-mk-pro:2.5.0-latest}
     environment:
       CMK_PASSWORD: cmk
       CMK_SITE_ID: cmk
     # Deliberately NOT published on the machine. Publishing it made Codespaces
     # forward the VM's port straight to Checkmk's Apache, bypassing the proxy in
-    # the host container — so every redirect was built from "Host: localhost:5000"
+    # the rmk container — so every redirect was built from "Host: localhost:5000"
     # and sent the learner to their own machine. The only way in is through the
-    # host container, which is where the proxy lives.
+    # rmk container, which is where the proxy lives.
 
-  host:
+  # The service name is also the host name in Checkmk (cmk-add-host, README).
+  rmk:
     build:
       context: .
       dockerfile: Dockerfile.host
